@@ -21,21 +21,21 @@ const TYPES = [
     ext: ['.webp'], mime: 'image/webp',
     test: (b) => b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP',
   },
+  { ext: ['.mp4'], mime: 'video/mp4', test: (b) => b.toString('ascii', 4, 8) === 'ftyp' },
   { ext: ['.pdf'], mime: 'application/pdf', test: (b) => b.toString('ascii', 0, 5) === '%PDF-' },
 ];
 
 export function checkFile(file, kind) {
   if (!file) throw new ApiError(400, 'Choose a file in the "file" field');
   const type = TYPES.find((t) => t.mime === file.mimetype);
-  const isPdf = type?.mime === 'application/pdf';
-  const valid = type
+  // "image", "video" or "pdf"
+  const actual = type?.mime === 'application/pdf' ? 'pdf' : type?.mime.split('/')[0];
+  const valid = actual === kind
     && type.ext.includes(extname(file.originalname).toLowerCase())
-    && type.test(file.buffer)
-    && isPdf === (kind === 'pdf');
-  if (!valid) {
-    throw new ApiError(400, kind === 'pdf' ? 'Only PDF files are allowed' : 'Only JPG, PNG or WEBP images are allowed');
-  }
-  if (!isPdf && file.size > 2 * 1024 * 1024) throw new ApiError(413, 'Image must be 2 MB or smaller');
+    && type.test(file.buffer);
+  const allowed = { image: 'JPG, PNG or WEBP images', video: 'MP4 videos', pdf: 'PDF files' };
+  if (!valid) throw new ApiError(400, `Only ${allowed[kind]} are allowed`);
+  if (kind === 'image' && file.size > 2 * 1024 * 1024) throw new ApiError(413, 'Image must be 2 MB or smaller');
 }
 
 export function upload(buffer, options) {

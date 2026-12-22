@@ -8,20 +8,22 @@ import { ApiError, send } from '../utils/http.js';
 
 export const uploadRouter = Router();
 
-const receive = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0 },
-}).single('file');
+const parser = (maxMb) => {
+  const receive = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: maxMb * 1024 * 1024, files: 1, fields: 0 },
+  }).single('file');
 
-const parse = (req, res, next) => receive(req, res, (error) => {
-  if (!error) return next();
-  const tooLarge = error.code === 'LIMIT_FILE_SIZE';
-  next(new ApiError(tooLarge ? 413 : 400, tooLarge ? 'File must be 5 MB or smaller' : 'Invalid upload'));
-});
+  return (req, res, next) => receive(req, res, (error) => {
+    if (!error) return next();
+    const tooLarge = error.code === 'LIMIT_FILE_SIZE';
+    next(new ApiError(tooLarge ? 413 : 400, tooLarge ? `File must be ${maxMb} MB or smaller` : 'Invalid upload'));
+  });
+};
 
 // table and column come from the fixed list below, never from the request.
 function route(path, { kind, table, column, folder }) {
-  uploadRouter.post(path, requireAdmin, parse, async (req, res) => {
+  uploadRouter.post(path, requireAdmin, parser(kind === 'video' ? 20 : 5), async (req, res) => {
     checkFile(req.file, kind);
 
     const { rows } = await query(
@@ -31,7 +33,7 @@ function route(path, { kind, table, column, folder }) {
     );
     if (!rows[0]) throw new ApiError(404, 'Not found');
 
-    const resourceType = kind === 'pdf' ? 'raw' : 'image';
+    const resourceType = kind === 'pdf' ? 'raw' : kind;
     const result = await upload(req.file.buffer, {
       folder: `portfolio/${folder}`,
       resource_type: resourceType,
@@ -49,4 +51,17 @@ function route(path, { kind, table, column, folder }) {
 
 route('/avatar', { kind: 'image', table: 'profiles', column: 'avatar', folder: 'avatars' });
 route('/resume', { kind: 'pdf', table: 'profiles', column: 'resume', folder: 'resumes' });
+route('/banner', { kind: 'image', table: 'profiles', column: 'banner', folder: 'banners' });
+route('/video', { kind: 'video', table: 'profiles', column: 'video', folder: 'videos' });
 route('/project-thumbnail/:id', { kind: 'image', table: 'projects', column: 'thumbnail', folder: 'projects' });
+
+// Removing the banner or video brings back the default.
+for (const [column, resourceType] of [['banner', 'image'], ['video', 'video']]) {
+  uploadRouter.delete(`/${column}`, requireAdmin, async (req, res) => {
+    const { rows } = await query(`SELECT id, ${column}_public_id AS old FROM profiles LIMIT 1`);
+    if (!rows[0]) throw new ApiError(404, 'Not found');
+    await query(`UPDATE profiles SET ${column}_url = NULL, ${column}_public_id = NULL WHERE id = $1`, [rows[0].id]);
+    await destroy(rows[0].old, resourceType);
+    send(res, null, { message: 'Removed' });
+  });
+}

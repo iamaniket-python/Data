@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUp, Menu, Moon, Sun, X } from 'lucide-react';
 import { useApi } from '../hooks/useApi.js';
 import { useTheme } from '../context/useTheme.js';
 
+const NAME = 'Aniket Shrivastava';
 const links = ['About', 'Skills', 'Projects', 'Experience', 'Contact'].map((l) => [l, `/#${l.toLowerCase()}`]);
+const iconBtn = 'grid h-10 w-10 place-items-center rounded-full border border-line transition-colors hover:border-[#5b4bff] hover:bg-[#5b4bff]/10';
+const pill = 'rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-[#5b4bff] hover:bg-[#5b4bff]/10';
 
 export default function Layout() {
   const { dark, toggle } = useTheme();
@@ -17,38 +20,60 @@ export default function Layout() {
     ...(profile?.publicEmail ? [['Email', `mailto:${profile.publicEmail}`]] : []),
   ];
   const items = links.map(([label, href]) => (
-    <a key={href} href={href} onClick={() => setOpen(false)} className="py-2 font-medium text-muted hover:text-ink">{label}</a>
+    <a key={href} href={href} onClick={() => setOpen(false)}
+      className="rounded-full px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-[#5b4bff]/10 hover:text-ink">
+      {label}
+    </a>
   ));
 
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-line bg-bg/80 backdrop-blur">
-        <nav className="wrap flex h-16 items-center justify-between">
-          <Link to="/" className="font-display text-xl font-extrabold">Portfolio</Link>
-          <div className="flex items-center gap-6">
-            <div className="hidden gap-6 md:flex">{items}</div>
-            <button onClick={toggle} aria-label={dark ? 'Use light mode' : 'Use dark mode'} className="p-2">
-              {dark ? <Sun size={20} /> : <Moon size={20} />}
+      <header className="sticky top-0 z-10 border-b border-line bg-bg/80 backdrop-blur-lg">
+        <nav className="wrap flex h-16 items-center justify-between gap-3">
+          <Link to="/" onClick={() => setOpen(false)} className="flex min-w-0 items-center gap-2.5">
+            {/* <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#5b4bff] to-[#007f6d] text-sm font-extrabold text-white">AS</span> */}
+            <span className="truncate font-display text-lg font-extrabold tracking-tight">{NAME}</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <div className="hidden items-center md:flex">{items}</div>
+            <button onClick={toggle} aria-label={dark ? 'Use light mode' : 'Use dark mode'} className={iconBtn}>
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="p-2 md:hidden">
-              {open ? <X size={22} /> : <Menu size={22} />}
+            <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className={`${iconBtn} md:hidden`}>
+              {open ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </nav>
         <AnimatePresence>
           {open && (
             <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden md:hidden">
-              <div className="wrap flex flex-col pb-3">{items}</div>
+              <div className="wrap flex flex-col gap-1 pb-4">{items}</div>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
+
       <main><Outlet /></main>
-      <footer className="border-t border-line py-8">
-        <div className="wrap flex flex-wrap justify-between gap-4 text-sm text-muted">
-          <span>© {new Date().getFullYear()} {profile?.name}</span>
-          {social.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noreferrer">{label}</a>)}
-          <button onClick={() => window.scrollTo({ top: 0 })}>Back to top</button>
+
+      <footer className="mt-16">
+        <div aria-hidden="true" className="h-1 bg-gradient-to-r from-[#3f2fd6] via-[#5b4bff] to-[#007f6d]" />
+        <div className="wrap py-12">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            {/* <p className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">{NAME}</p> */}
+            {social.length > 0 && (
+              <ul className="flex flex-wrap gap-2">
+                {social.map(([label, url]) => (
+                  <li key={label}><a href={url} target="_blank" rel="noreferrer" className={`${pill} inline-block`}>{label}</a></li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-sm text-muted">
+            <span>© {new Date().getFullYear()} {NAME}</span>
+            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className={`${pill} flex items-center gap-2`}>
+              <ArrowUp size={16} /> Back to top
+            </button>
+          </div>
         </div>
       </footer>
     </>

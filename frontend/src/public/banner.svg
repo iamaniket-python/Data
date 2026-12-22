@@ -1,0 +1,23 @@
+<!-- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1026" />
+      <stop offset=".55" stop-color="#1d2674" />
+      <stop offset="1" stop-color="#056b73" />
+    </linearGradient>
+    <linearGradient id="line" x1="0" x2="1">
+      <stop offset="0" stop-color="#8c9bff" />
+      <stop offset="1" stop-color="#3fd6c9" />
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="420" fill="url(#bg)" />
+  <g fill="none" stroke="url(#line)" stroke-width="2">
+    <path opacity=".15" d="M0 160 C320 0 620 240 940 70 S1400 30 1600 -20" />
+    <path opacity=".25" d="M0 208 C320 36 620 288 940 118 S1400 96 1600 28" />
+    <path opacity=".35" d="M0 240 C320 60 620 320 940 150 S1400 140 1600 60" />
+    <path opacity=".45" d="M0 272 C320 84 620 352 940 182 S1400 184 1600 92" />
+    <path opacity=".55" d="M0 304 C320 108 620 384 940 214 S1400 228 1600 124" />
+    <path opacity=".65" d="M0 336 C320 132 620 416 940 246 S1400 272 1600 156" />
+    <path opacity=".75" d="M0 368 C320 156 620 448 940 278 S1400 316 1600 188" />
+  </g>
+</svg> -->
