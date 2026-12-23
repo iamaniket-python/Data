@@ -5,6 +5,7 @@ import Github from '../components/Github.jsx';
 import Contact from '../components/Contact.jsx';
 import Intro from '../components/Intro.jsx';
 import Hero from '../components/Hero.jsx';
+import SkillIcon from '../components/SkillIcon.jsx';
 import { useApi } from '../hooks/useApi.js';
 
 // Also styles the .heading inside Projects, Experience, Contact etc.
@@ -53,10 +54,10 @@ export default function Home() {
       <Hero profile={profile.data} />
 
       <section id="about" className="scroll-mt-16 border-t border-line">
-        <div className="wrap grid items-start gap-10 py-16 lg:grid-cols-2 lg:gap-16">
+        <div className="wrap grid items-start gap-10 py-16 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0">
             <h2 className="heading">About me</h2>
-            <p className="mt-6 whitespace-pre-line text-xl leading-relaxed">{about || summary}</p>
+                        <p className="whitespace-pre-line text-lg leading-relaxed font-medium md:text-2xl">{about || summary}</p>
             {careerJourney && (
               <p className="mt-5 whitespace-pre-line leading-loose text-muted">{careerJourney}</p>
             )}
@@ -78,13 +79,19 @@ export default function Home() {
       <section id="skills" className="scroll-mt-16 border-y border-line bg-surface">
         <div className="wrap py-16">
           <h2 className="heading">Skills</h2>
-          <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
             {groups.map((group) => (
               <div key={group.id} className="border-t-2 border-[#5b4bff] pt-4">
-                <h3 className="font-display text-lg font-bold">{group.name}</h3>
+                <h3 className="flex items-center gap-2 font-display text-lg font-bold">
+                  <SkillIcon name={group.name} className="size-5 text-accent" />
+                  {group.name}
+                </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {group.items.map((s) => (
-                    <li key={s.id} className="rounded-md bg-[#5b4bff]/10 px-3 py-1 text-sm font-medium">{s.name}</li>
+                    <li key={s.id} className="flex items-center gap-2 rounded-md bg-[#5b4bff]/10 px-3 py-1.5 text-sm font-medium">
+                      <SkillIcon name={s.name} className="size-4" />
+                      {s.name}
+                    </li>
                   ))}
                 </ul>
               </div>

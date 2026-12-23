@@ -1,14 +1,18 @@
 import { ArrowDown, Download, Mail } from 'lucide-react';
 import Typing from './Typing.jsx';
+import VideoButton from './VideoButton.jsx';
+import { SiLeetcode } from 'react-icons/si';
 
 // Ask Cloudinary for a smaller, face-centred copy. Other URLs stay unchanged.
 const portrait = (url) => url.replace('/image/upload/', '/image/upload/f_auto,q_auto,c_fill,g_face,w_640,h_800/');
 
 export default function Hero({ profile }) {
-  const { name, title, summary, interests = [], socialLinks = [], githubUsername, resumeUrl, publicEmail, avatarUrl } = profile;
+  const { name, title, summary, interests = [], socialLinks = [], githubUsername, resumeUrl, publicEmail, avatarUrl, videoUrl } = profile;
+  const leetcode = socialLinks.find((l) => l.platform.toLowerCase() === 'leetcode');
   const links = [
     ...(githubUsername ? [{ platform: 'GitHub', url: `https://github.com/${githubUsername}` }] : []),
-    ...socialLinks.filter((l) => !(githubUsername && l.platform.toLowerCase() === 'github')),
+    ...(leetcode ? [leetcode] : []),
+    ...socialLinks.filter((l) => l !== leetcode && !(githubUsername && l.platform.toLowerCase() === 'github')),
   ];
 
   return (
@@ -24,6 +28,7 @@ export default function Hero({ profile }) {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a className="btn btn-primary justify-center" href="/#projects"><ArrowDown size={18} />View projects</a>
+          {videoUrl && <VideoButton src={videoUrl} />}
           {resumeUrl && (
             <a className="btn btn-ghost justify-center" href={resumeUrl} target="_blank" rel="noreferrer"><Download size={18} />Download resume</a>
           )}
