@@ -7,16 +7,8 @@ import Intro from '../components/Intro.jsx';
 import Hero from '../components/Hero.jsx';
 import { useApi } from '../hooks/useApi.js';
 
-// Section layout: one column on mobile, sticky heading on the left on desktop.
-const split = 'wrap grid scroll-mt-16 gap-8 pt-20 pb-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16';
-const title = 'heading lg:sticky lg:top-24 lg:self-start';
-
 // Also styles the .heading inside Projects, Experience, Contact etc.
-const headings = [
-  '[&_.heading]:text-4xl md:[&_.heading]:text-5xl',
-  '[&_.heading]:font-extrabold [&_.heading]:tracking-tight',
-  "[&_.heading]:after:mt-3 [&_.heading]:after:block [&_.heading]:after:h-1.5 [&_.heading]:after:w-14 [&_.heading]:after:rounded-full [&_.heading]:after:bg-[#5b4bff] [&_.heading]:after:content-['']",
-].join(' ');
+const headings = '[&_.heading]:text-3xl md:[&_.heading]:text-4xl [&_.heading]:font-extrabold [&_.heading]:tracking-tight';
 
 export default function Home() {
   const profile = useApi('/profile');
@@ -49,7 +41,7 @@ export default function Home() {
     );
   }
 
-  const { about, summary, careerJourney, achievements = [], githubUsername } = profile.data;
+  const { about, summary, careerJourney, achievements = [], githubUsername, videoUrl } = profile.data;
 
   // Only show categories that actually have skills.
   const groups = categories.data
@@ -58,69 +50,49 @@ export default function Home() {
 
   return (
     <div className={`overflow-x-clip ${headings}`}>
-      <style>{'@keyframes ticker { to { transform: translateX(-50%); } }'}</style>
-
-      <div className="wrap pt-6">
-        <div className="rounded-3xl bg-gradient-to-r from-[#3f2fd6] via-[#5b4bff] to-[#007f6d] p-1 shadow-xl shadow-[#5b4bff]/20">
-         <Intro src={profile.data.videoUrl || undefined} />
-        </div>
-      </div>
       <Hero profile={profile.data} />
-      <Intro />
 
-      {skills.data.length > 0 && (
-        <div
-          aria-hidden="true"
-          className="group my-6 -rotate-[1.5deg] scale-[1.02] overflow-hidden bg-gradient-to-r from-[#3f2fd6] via-[#5b4bff] to-[#007f6d] py-4 text-white"
-        >
-          <div className="flex w-max animate-[ticker_40s_linear_infinite] group-hover:[animation-play-state:paused] motion-reduce:animate-none">
-            {[0, 1].map((copy) => (
-              <ul key={copy} className="flex gap-12 whitespace-nowrap px-6 text-xl font-bold">
-                {skills.data.map((s) => <li key={s.id}>{s.name}</li>)}
+      <section id="about" className="scroll-mt-16 border-t border-line">
+        <div className="wrap grid items-start gap-10 py-16 lg:grid-cols-2 lg:gap-16">
+          <div className="min-w-0">
+            <h2 className="heading">About me</h2>
+            <p className="mt-6 whitespace-pre-line text-xl leading-relaxed">{about || summary}</p>
+            {careerJourney && (
+              <p className="mt-5 whitespace-pre-line leading-loose text-muted">{careerJourney}</p>
+            )}
+            {achievements.length > 0 && (
+              <ul className="mt-6 list-disc space-y-2 pl-5 marker:text-[#5b4bff]">
+                {achievements.map((a) => <li key={a}>{a}</li>)}
               </ul>
-            ))}
+            )}
           </div>
-        </div>
-      )}
-
-      <section id="about" className={split}>
-        <h2 className={title}>About me</h2>
-        <div>
-          <p className="max-w-[38ch] whitespace-pre-line text-xl leading-relaxed md:text-2xl">{about || summary}</p>
-          {careerJourney && (
-            <p className="mt-6 max-w-[65ch] whitespace-pre-line leading-loose text-muted">{careerJourney}</p>
-          )}
-          {achievements.length > 0 && (
-            <ul className="mt-8 grid gap-3">
-              {achievements.map((a) => (
-                <li key={a} className="rounded-r-xl border-l-4 border-[#5b4bff] bg-[#5b4bff]/10 px-5 py-4">{a}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      <section id="skills" className={split}>
-        <h2 className={title}>Skills</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {groups.map((group) => (
-            <article
-              key={group.id}
-              className="rounded-2xl border border-line p-6 transition-colors hover:border-[#5b4bff] hover:bg-[#5b4bff]/5"
-            >
-              <h3 className="font-display text-lg font-semibold">{group.name}</h3>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {group.items.map((s) => (
-                  <li key={s.id} className="rounded-full border border-line bg-surface px-3 py-1 text-sm">{s.name}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
+          <div className="min-w-0">
+            <Intro src={videoUrl || undefined} />
+          </div>
         </div>
       </section>
 
       <Projects />
       <Experience />
+
+      <section id="skills" className="scroll-mt-16 border-y border-line bg-surface">
+        <div className="wrap py-16">
+          <h2 className="heading">Skills</h2>
+          <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {groups.map((group) => (
+              <div key={group.id} className="border-t-2 border-[#5b4bff] pt-4">
+                <h3 className="font-display text-lg font-bold">{group.name}</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {group.items.map((s) => (
+                    <li key={s.id} className="rounded-md bg-[#5b4bff]/10 px-3 py-1 text-sm font-medium">{s.name}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <Education />
       {githubUsername && <Github />}
       <Contact />
